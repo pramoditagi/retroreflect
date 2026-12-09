@@ -1,0 +1,39 @@
+<%# locals: item, url, for_owner: false %>
+<% for_owner = local_assigns.fetch(:for_owner, false) %>
+<% label_class = "mb-1.5 block text-xs font-semibold uppercase tracking-[0.12em] text-muted" %>
+<% status_field_id = "action_item_#{item.id}_status" %>
+
+<%= form_with model: item,
+              url: url,
+              method: :patch,
+              class: "flex min-w-[16rem] max-w-md flex-col gap-3",
+              data: {
+                controller: "action-item-status",
+                action_item_status_current_status_value: item.status
+              } do |form| %>
+  <div>
+    <%= form.label :status, "Status for #{item.title}", { class: "sr-only", for: status_field_id } %>
+    <%= form.select :status,
+                    item.selectable_statuses(for_owner: for_owner).map { |status| [action_status_label(status), status] },
+                    { selected: item.status },
+                    {
+                      id: status_field_id,
+                      class: "workspace-select",
+                      data: {
+                        action_item_status_target: "status",
+                        action: "change->action-item-status#sync"
+                      }
+                    } %>
+  </div>
+  <div data-action-item-status-target="commentWrap" hidden>
+    <label class="<%= label_class %>" data-action-item-status-target="label" for="<%= "action_item_status_comment_#{item.id}" %>">What changed?</label>
+    <%= form.text_area :status_comment,
+                       id: "action_item_status_comment_#{item.id}",
+                       rows: 3,
+                       class: "workspace-field",
+                       data: { action_item_status_target: "comment" } %>
+  </div>
+  <div>
+    <%= form.submit "Update", class: "#{home_primary_button_classes} cursor-pointer", data: { turbo_submits_with: "Updating..." } %>
+  </div>
+<% end %>

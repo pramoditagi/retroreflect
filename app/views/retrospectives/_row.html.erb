@@ -1,0 +1,35 @@
+<%# locals: retrospective, facilitated, variant %>
+<% previous = variant.to_s == "previous" %>
+<li>
+  <article class="retros-card workspace-card-interactive">
+    <div class="retros-card-body">
+      <div class="min-w-0">
+        <% if previous %>
+          <p class="retros-card-title-quiet"><%= retrospective.title %></p>
+        <% else %>
+          <h3 class="display-face retros-card-title"><%= retrospective.title %></h3>
+        <% end %>
+        <p class="retros-card-meta">
+          <span><%= retrospective.team.name %></span>
+          <% if retrospective.sprint_label.present? %>
+            <span aria-hidden="true">·</span>
+            <span><%= retrospective.sprint_label %></span>
+          <% end %>
+          <span aria-hidden="true">·</span>
+          <span class="<%= retrospective_status_badge_classes(retrospective.status) %>"><%= retrospective.status.humanize %></span>
+          <% if retrospective.collecting? %>
+            <span aria-hidden="true">·</span>
+            <span><%= submission_progress(retrospective) %></span>
+          <% elsif retrospective.draft? && retrospective.participant_count.zero? %>
+            <span aria-hidden="true">·</span>
+            <span>Participants not configured</span>
+          <% end %>
+        </p>
+      </div>
+      <% label, path = retrospective_cta_parts(retrospective, facilitated: facilitated) %>
+      <% if path.present? %>
+        <%= link_to label, path, class: "#{retrospective_listing_cta_classes(variant)} retros-card-cta" %>
+      <% end %>
+    </div>
+  </article>
+</li>

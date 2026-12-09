@@ -1,0 +1,102 @@
+<% content_for :full_bleed, true %>
+
+<div class="workspace-page workspace-shell">
+  <div class="workspace-container">
+    <p class="mb-4 max-w-3xl">
+      <%= back_nav_link facilitator_retrospective_path(@retrospective), @retrospective.title, extra_classes: "break-words" %>
+    </p>
+
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+      <div class="min-w-0">
+        <% if @retrospective.sprint_label.present? %>
+          <p class="text-sm font-bold uppercase tracking-[0.16em] text-coral"><%= @retrospective.sprint_label %></p>
+        <% end %>
+        <h1 class="display-face mt-2 text-4xl font-bold leading-[0.98] tracking-[-0.045em] text-ink sm:text-5xl">Meeting</h1>
+        <p class="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm leading-6 text-muted">
+          <span>Notes are anonymous</span>
+          <span aria-hidden="true">·</span>
+          <span class="<%= retrospective_status_badge_classes(@retrospective.status) %>"><%= @retrospective.status.humanize %></span>
+        </p>
+      </div>
+      <% if @retrospective.discussing? %>
+        <%= button_to "Close retrospective",
+                      close_facilitator_retrospective_path(@retrospective),
+                      class: "home-action home-action-danger w-full sm:w-auto",
+                      form_class: "w-full shrink-0 sm:w-auto",
+                      data: { turbo_submits_with: "Closing..." },
+                      form: {
+                        data: {
+                          turbo_confirm: "Close #{@retrospective.title}?",
+                          confirm_description: "Closing ends the active retrospective for #{@retrospective.team.name}. Notes and action items are kept.",
+                          confirm_accept: "Close retrospective",
+                          confirm_cancel: "Keep retrospective",
+                          confirm_busy: "Closing..."
+                        }
+                      } %>
+      <% end %>
+    </div>
+
+    <div class="mt-8 grid items-start gap-5 xl:grid-cols-[minmax(16rem,20rem)_minmax(0,1fr)]">
+      <aside data-meeting-status class="home-card px-5 py-5">
+        <h2 class="text-sm font-bold uppercase tracking-[0.16em] text-muted">Submission status</h2>
+        <p class="mt-2 text-lg font-semibold text-ink"><%= @submitted_count %> of <%= @participations.size %> submitted</p>
+        <ul class="mt-4 space-y-2.5 text-sm">
+          <% @participations.sort_by { |participation| display_name_for(participation.user) }.each do |participation| %>
+            <li class="flex items-center justify-between gap-3">
+              <span class="min-w-0 break-words font-medium text-ink"><%= display_name_for(participation.user) %></span>
+              <span class="<%= participation_status_badge_classes(participation.response_status_label) %> shrink-0">
+                <%= participation.response_status_label %>
+              </span>
+            </li>
+          <% end %>
+        </ul>
+        <p class="mt-4 text-xs leading-relaxed text-muted">Names here are attendance only. They are not attached to notes on the board.</p>
+      </aside>
+
+      <div data-meeting-board data-controller="meeting-board" class="board-grid">
+        <% Retrospective::CATEGORIES.each do |key, label| %>
+          <% items = @items_by_category[key] || [] %>
+          <section class="board-panel" data-board-category="<%= key %>">
+            <h2 class="board-panel-title">
+              <%= render "shared/board_icon", category: key %>
+              <%= label %>
+              <span class="board-panel-count"><%= items.size %></span>
+            </h2>
+            <% if items.any? %>
+              <ul class="board-points">
+                <% items.each do |item| %>
+                  <li data-meeting-board-target="card"
+                      data-action="click->meeting-board#focus"
+                      class="board-point cursor-pointer">
+                    <p class="board-point-body whitespace-pre-wrap"><%= item.body %></p>
+                    <button type="button"
+                            class="board-remove"
+                            data-action="click->meeting-board#markDiscussed">
+                      Mark discussed
+                    </button>
+                  </li>
+                <% end %>
+              </ul>
+            <% else %>
+              <p class="board-empty">No notes in this category.</p>
+            <% end %>
+          </section>
+        <% end %>
+      </div>
+    </div>
+
+    <% if @retrospective.discussing? || @retrospective.closed? %>
+      <section class="mt-10">
+        <p class="text-sm font-bold uppercase tracking-[0.16em] text-coral">Follow-through</p>
+        <h2 class="display-face mt-2 text-2xl font-bold leading-tight tracking-[-0.035em] text-ink sm:text-3xl">Action items</h2>
+        <p class="mt-2 max-w-xl text-base leading-6 text-muted">Capture follow-ups during the meeting. Owners can update status later; only you can cancel.</p>
+        <div class="mt-5">
+          <% if @retrospective.discussing? %>
+            <%= render "facilitator/action_items/form", team: @team, retrospective: @retrospective, owners: @owners %>
+          <% end %>
+          <%= render "facilitator/action_items/list", action_items: @action_items %>
+        </div>
+      </section>
+    <% end %>
+  </div>
+</div>

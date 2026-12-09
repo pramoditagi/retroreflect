@@ -1,0 +1,61 @@
+<% content_for :full_bleed, true %>
+
+<div class="workspace-page workspace-shell listing-page admin-page">
+  <div class="listing-inner">
+    <header class="listing-intro">
+      <p class="listing-back">
+        <%= back_nav_link system_admin_root_path, "system administration" %>
+      </p>
+      <p class="listing-kicker">Administration</p>
+      <div class="admin-heading-row">
+        <h1 class="display-face listing-heading">Teams</h1>
+        <%= link_to "Create team", new_system_admin_team_path, class: "#{home_primary_button_classes} shrink-0" %>
+      </div>
+    </header>
+
+    <div class="listing-stack">
+      <section>
+        <h2 class="display-face home-section-title">Active teams</h2>
+        <% if @active_teams.any? %>
+          <ul class="home-section-list">
+            <% @active_teams.each do |team| %>
+              <li>
+                <article class="home-card admin-row flex items-center justify-between gap-4 px-6 py-4">
+                  <div class="min-w-0">
+                    <%= team_nav_pill(team.name, system_admin_team_path(team)) %>
+                  </div>
+                  <span class="shrink-0 text-sm text-muted"><%= pluralize(team.member_count, "member") %></span>
+                </article>
+              </li>
+            <% end %>
+          </ul>
+        <% else %>
+          <div class="home-card mt-6 px-6 py-5">
+            <p class="font-semibold text-ink">No active teams</p>
+            <p class="mt-2 leading-6 text-muted">There are no active teams in the workspace yet.</p>
+          </div>
+        <% end %>
+      </section>
+
+      <section class="mt-12 lg:mt-14">
+        <h2 class="display-face home-section-title">Archived teams</h2>
+        <% if @archived_teams.any? %>
+          <ul class="home-section-list">
+            <% @archived_teams.each do |team| %>
+              <li>
+                <article class="home-card px-6 py-4">
+                  <p class="font-semibold text-ink"><%= team.name_for_select %></p>
+                </article>
+              </li>
+            <% end %>
+          </ul>
+        <% else %>
+          <div class="home-card mt-6 px-6 py-5">
+            <p class="font-semibold text-ink">No archived teams</p>
+            <p class="mt-2 leading-6 text-muted">There are no archived teams in the workspace yet.</p>
+          </div>
+        <% end %>
+      </section>
+    </div>
+  </div>
+</div>

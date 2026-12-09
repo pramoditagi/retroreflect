@@ -1,0 +1,12 @@
+<% content_for :full_bleed, true %>
+
+<div class="workspace-page workspace-shell">
+  <div class="workspace-container workspace-container-tight">
+    <div class="archive-confirm-page max-w-2xl">
+      <%= render "shared/archive_team_confirmation",
+                 team: @team,
+                 archive_url: facilitator_team_archive_path(@team),
+                 cancel_path: facilitator_team_path(@team) %>
+    </div>
+  </div>
+</div>

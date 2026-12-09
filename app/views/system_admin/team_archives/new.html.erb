@@ -1,0 +1,12 @@
+<% content_for :full_bleed, true %>
+
+<div class="workspace-page workspace-shell listing-page admin-page">
+  <div class="listing-inner">
+    <div class="archive-confirm-page listing-intro max-w-2xl">
+      <%= render "shared/archive_team_confirmation",
+                 team: @team,
+                 archive_url: system_admin_team_archive_path(@team),
+                 cancel_path: system_admin_team_path(@team) %>
+    </div>
+  </div>
+</div>
