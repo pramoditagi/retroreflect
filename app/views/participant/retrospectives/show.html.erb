@@ -1,0 +1,144 @@
+<% content_for :full_bleed, true %>
+
+<% submitted = @participation.submitted? %>
+<% status_label = submitted ? "Submitted" : "Draft" %>
+<% point_field_classes = "board-field" %>
+
+<div class="workspace-page workspace-shell">
+  <div class="workspace-container workspace-container-tight">
+    <p class="mb-2 flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.16em] text-ink">
+      <span class="inline-block h-2 w-2 rounded-full bg-coral" aria-hidden="true"></span>
+      Session
+    </p>
+    <h1 class="display-face break-words text-3xl font-bold leading-[0.98] tracking-[-0.045em] text-ink sm:text-4xl"><%= @retrospective.title %></h1>
+    <p class="session-meta mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm leading-6 text-muted">
+      <span><%= @retrospective.team.name %></span>
+      <% if @retrospective.sprint_label.present? %>
+        <span aria-hidden="true">·</span>
+        <span><%= @retrospective.sprint_label %></span>
+      <% end %>
+      <span aria-hidden="true">·</span>
+      <span class="<%= participation_status_badge_classes(status_label) %>"><%= status_label %></span>
+    </p>
+    <p class="mt-2 max-w-2xl text-sm leading-6 text-muted">
+      Your feedback is anonymous. The facilitator can see whether you've submitted, but not who wrote each point.
+      <% if submitted %>
+        Your responses are locked until the meeting starts.
+      <% end %>
+    </p>
+
+    <% if submitted %>
+      <div class="board-grid mt-6">
+        <% Retrospective::CATEGORIES.each do |key, label| %>
+          <% category_drafts = @drafts.select { |draft| draft.category == key } %>
+          <section class="board-panel" data-board-category="<%= key %>">
+            <h2 class="board-panel-title">
+              <%= render "shared/board_icon", category: key %>
+              <%= label %>
+            </h2>
+            <% if category_drafts.any? %>
+              <ul class="board-points">
+                <% category_drafts.each do |draft| %>
+                  <li class="board-point">
+                    <p class="board-point-body whitespace-pre-wrap"><%= draft.body %></p>
+                  </li>
+                <% end %>
+              </ul>
+            <% else %>
+              <p class="board-empty">No points in this category.</p>
+            <% end %>
+          </section>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="board-grid mt-6">
+        <% Retrospective::CATEGORIES.each do |key, label| %>
+          <% category_drafts = @drafts.select { |draft| draft.category == key } %>
+          <section class="board-panel" data-board-category="<%= key %>">
+            <h2 class="board-panel-title">
+              <%= render "shared/board_icon", category: key %>
+              <%= label %>
+            </h2>
+            <% if category_drafts.any? %>
+              <ul class="board-points">
+                <% category_drafts.each do |draft| %>
+                  <li>
+                    <%= text_area_tag "drafts[#{draft.id}][body]",
+                                      draft.body,
+                                      rows: 2,
+                                      form: "save-drafts-form",
+                                      class: point_field_classes %>
+                    <div>
+                      <%= link_to "Remove",
+                                  participant_retrospective_draft_path(@retrospective, draft),
+                                  data: {
+                                    turbo_method: :delete,
+                                    turbo_confirm: "Remove this point?",
+                                    turbo_submits_with: "Removing...",
+                                    confirm_accept: "Remove",
+                                    confirm_busy: "Removing...",
+                                    confirm_variant: "danger"
+                                  },
+                                  class: "board-remove" %>
+                    </div>
+                  </li>
+                <% end %>
+              </ul>
+            <% end %>
+            <div class="board-composer" data-controller="add-points">
+              <div data-add-points-target="list" class="space-y-2">
+                <div data-add-points-item>
+                  <%= text_area_tag "new_drafts[#{key}][]",
+                                    nil,
+                                    rows: 2,
+                                    form: "save-drafts-form",
+                                    placeholder: "Add a point…",
+                                    class: point_field_classes %>
+                </div>
+              </div>
+              <button type="button"
+                      class="board-add"
+                      data-action="add-points#add">
+                Add another point
+              </button>
+              <template data-add-points-target="template">
+                <div class="space-y-1.5" data-add-points-item>
+                  <textarea name="new_drafts[<%= key %>][]"
+                            rows="2"
+                            form="save-drafts-form"
+                            placeholder="Add a point…"
+                            class="<%= point_field_classes %>"></textarea>
+                  <div>
+                    <button type="button" class="board-remove" data-action="add-points#remove">Remove</button>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </section>
+        <% end %>
+      </div>
+
+      <div class="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+        <%= form_with url: save_participant_retrospective_drafts_path(@retrospective),
+                      method: :post,
+                      html: { id: "save-drafts-form" },
+                      class: "w-full sm:w-auto" do %>
+          <%= submit_tag "Save draft", class: "home-action home-action-secondary w-full cursor-pointer sm:w-auto", data: { turbo_submits_with: "Saving..." } %>
+        <% end %>
+        <%= button_to "Submit feedback",
+                      participant_retrospective_submission_path(@retrospective),
+                      class: "#{home_primary_button_classes} w-full cursor-pointer sm:w-auto",
+                      form_class: "w-full sm:w-auto",
+                      data: { disable_with: "Submitting…", turbo_submits_with: "Submitting..." },
+                      form: {
+                        data: {
+                          turbo_confirm: "Submit your feedback?",
+                          confirm_description: "Once submitted, you won't be able to edit your feedback.",
+                          confirm_accept: "Submit feedback",
+                          confirm_busy: "Submitting..."
+                        }
+                      } %>
+      </div>
+    <% end %>
+  </div>
+</div>
