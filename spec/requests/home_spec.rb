@@ -190,7 +190,7 @@ RSpec.describe "Home dashboard", type: :request do
     contact = footer.at_css("a")
     expect(contact).to be_present
     expect(contact.text.strip).to eq("Contact")
-    expect(contact["href"]).to eq("https://github.com/pramod-itagi/retroreflect/issues/new")
+    expect(contact["href"]).to eq("https://github.com/pramoditagi/retroreflect/issues/new")
     expect(footer.css("a").size).to eq(1)
     expect(footer.text).not_to include("How it works")
     expect(footer.text).not_to include("Our approach")
